@@ -1,0 +1,129 @@
+name: 'ladybird auto-update'
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check for new Ladybird release and update template
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          template="srcpkgs/ladybird/template"
+
+          current="$(grep -oP '^version=\K.*' "$template")"
+          manifest="$(curl -fsSL https://download.ladybird.org/releases.json)"
+          latest="$(echo "$manifest" | jq -r '.releases[0].version')"
+          echo "current=$current latest=$latest"
+
+          if [ -z "$latest" ] || [ "$latest" = "null" ]; then
+            echo "Could not determine latest release; aborting." >&2
+            exit 1
+          fi
+
+          if [ "$latest" = "$current" ]; then
+            echo "Already up to date ($current); nothing to do."
+            exit 0
+          fi
+
+          branch="auto/ladybird-$latest"
+          if gh pr list --state open --json headRefName --jq '.[].headRefName' | grep -qx "$branch"; then
+            echo "An open PR already exists for $branch; nothing to do."
+            exit 0
+          fi
+
+          source_download="$(echo "$manifest" | jq -er '[.releases[0].downloads[] | select(.platform=="source")][0]')"
+          tarball_url="$(echo "$source_download" | jq -er '.url')"
+          tarball_hash="$(echo "$source_download" | jq -er '.sha256')"
+
+          if ! [[ "$tarball_hash" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Invalid source tarball sha256: $tarball_hash" >&2
+            exit 1
+          fi
+
+          # Download source tarball temporarily to verify its hash and read vcpkg.json baseline
+          tmp_tarball="$(mktemp /tmp/ladybird-source.XXXXXX.tar.xz)"
+          trap 'rm -f "$tmp_tarball"' EXIT
+          curl -fsSL "$tarball_url" -o "$tmp_tarball"
+
+          actual_hash="$(sha256sum "$tmp_tarball" | awk '{print $1}')"
+          if [ "$actual_hash" != "$tarball_hash" ]; then
+            echo "Tarball sha256 mismatch: expected $tarball_hash, got $actual_hash" >&2
+            exit 1
+          fi
+
+          vcpkg_baseline="$(tar -xOf "$tmp_tarball" "ladybird-$latest/vcpkg.json" | jq -er '.["builtin-baseline"]')"
+          if ! [[ "$vcpkg_baseline" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid vcpkg builtin-baseline commit: $vcpkg_baseline" >&2
+            exit 1
+          fi
+
+          vcpkg_url="https://github.com/microsoft/vcpkg/archive/${vcpkg_baseline}.tar.gz"
+          vcpkg_hash="$(curl -fsSL "$vcpkg_url" | sha256sum | awk '{print $1}')"
+          if ! [[ "$vcpkg_hash" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Invalid vcpkg sha256: $vcpkg_hash" >&2
+            exit 1
+          fi
+
+          sed -i -E \
+            -e "s|^version=.*|version=$latest|" \
+            -e "s|^revision=.*|revision=1|" \
+            -e "s|^_vcpkg_commit=.*|_vcpkg_commit=$vcpkg_baseline|" \
+            "$template"
+
+          awk -v h1="$tarball_hash" -v h2="$vcpkg_hash" '
+            /^checksum=/ {
+              printf "checksum=\"%s\n %s\"\n", h1, h2
+              if ($0 !~ /"[[:space:]]*$/) in_block=1
+              next
+            }
+            in_block && /"[[:space:]]*$/ { in_block=0; next }
+            in_block { next }
+            { print }
+          ' "$template" > "$template.new"
+          mv "$template.new" "$template"
+
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and open PR
+        if: steps.update.outputs.changed == '1'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.update.outputs.branch }}
+          LATEST: ${{ steps.update.outputs.latest }}
+        run: |
+          set -euo pipefail
+          # Use a real (non-noreply) identity: common/scripts/lint-commits
+          # rejects noreply/localhost author emails.
+          git config user.name "Zoa Hickenlooper"
+          git config user.email "zoa@router.sex"
+          git checkout -B "$BRANCH"
+          git add srcpkgs/ladybird/template
+          git commit -m "ladybird: update to $LATEST."
+          git push --force origin "$BRANCH"
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "ladybird: update to $LATEST." \
+            --body "Automated update of Ladybird to version $LATEST from releases.json.
+
+          Source tarball SHA-256 verified against the releases.json manifest and vcpkg builtin-baseline extracted from vcpkg.json."
