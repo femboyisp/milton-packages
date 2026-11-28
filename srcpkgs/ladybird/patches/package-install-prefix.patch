@@ -1,0 +1,12 @@
+diff --git a/Meta/CMake/cmake_options.cmake b/Meta/CMake/cmake_options.cmake
+--- a/Meta/CMake/cmake_options.cmake
++++ b/Meta/CMake/cmake_options.cmake
+@@ -60,7 +60,7 @@ endif()
+ set(LADYBIRD_RELEASE_STAGE "Alpha")
+ 
+ # Like other browsers, our Linux packages keep Ladybird in a directory of its own.
+-set(LADYBIRD_PACKAGE_INSTALL_PREFIX "/opt/ladybird")
++set(LADYBIRD_PACKAGE_INSTALL_PREFIX "/opt/ladybird" CACHE PATH "Install prefix for Linux packages")
+ 
+ option(ENABLE_ADDRESS_SANITIZER "Enable address sanitizer testing in gcc/clang" OFF)
+ option(ENABLE_MEMORY_SANITIZER "Enable memory sanitizer testing in gcc/clang" OFF)
