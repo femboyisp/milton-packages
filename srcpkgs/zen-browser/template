@@ -1,6 +1,6 @@
 # Template file for 'zen-browser'
 pkgname=zen-browser
-version=1.24.3b
+version=1.25b
 revision=1
 archs="x86_64 aarch64"
 depends="dbus-glib gtk+3 libXt nss"
@@ -14,11 +14,11 @@ noshlibprovides=yes
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
 		distfiles="https://github.com/zen-browser/desktop/releases/download/${version}/zen.linux-x86_64.tar.xz"
-		checksum="dde4b4e44002128c2ff3efc56074e671c24effe56fd192ab2eee3972541e1a2d"
+		checksum="22190b923a53ef564d2372eb03855f327c73612b827dfa9f0a2f958611efaefd"
 		;;
 	aarch64)
 		distfiles="https://github.com/zen-browser/desktop/releases/download/${version}/zen.linux-aarch64.tar.xz"
-		checksum="77c04bdb0575ab918c1d6f41d04a55996d2263824a0392dc1b3f38deb873a57a"
+		checksum="5139ceec61ae8b86e4143e54d78fa8821dc4f83c3f5c34fe45702939939c1481"
 		;;
 esac
 
