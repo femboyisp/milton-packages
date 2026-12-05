@@ -1,0 +1,21 @@
+--- a/Meta/CMake/install_vcpkg_libraries.cmake
++++ b/Meta/CMake/install_vcpkg_libraries.cmake
+@@ -30,12 +30,17 @@ function(ladybird_install_vcpkg_libraries dependency_set)
+         set(system_library_regexes "^/usr/lib/" "^/System/")
+     endif()
+ 
++    set(dependency_search_directories "${vcpkg_library_dir}")
++    if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
++        list(APPEND dependency_search_directories "/usr/lib" "/usr/lib/pulseaudio")
++    endif()
++
+     # A dependency found through a plugin's relative runpath can contain .. segments.
+     install(RUNTIME_DEPENDENCY_SET ${dependency_set}
+         PRE_EXCLUDE_REGEXES ${system_library_regexes}
+         POST_INCLUDE_FILES ${vcpkg_shared_libraries}
+         POST_EXCLUDE_REGEXES ".*"
+-        DIRECTORIES "${vcpkg_library_dir}"
++        DIRECTORIES ${dependency_search_directories}
+         LIBRARY DESTINATION ${ARG_DESTINATION} COMPONENT ${ARG_COMPONENT}
+     )
+ 

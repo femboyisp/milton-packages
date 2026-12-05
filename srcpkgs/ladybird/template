@@ -1,0 +1,79 @@
+# Template file for 'ladybird'
+pkgname=ladybird
+version=2026.48.0
+revision=1
+archs="x86_64"
+create_wrksrc=yes
+_vcpkg_commit=8f363bdc11359ede4bc51e5eb32a2617538049c8
+hostmakedepends="cmake ninja pkg-config tar unzip zip nasm python3 git curl
+ rust cargo libtool autoconf autoconf-archive automake lld"
+makedepends="qt6-base-devel qt6-position-devel qt6-tools-devel qt6-wayland-devel
+ pulseaudio-devel libglvnd-devel MesaLib-devel fontconfig-devel
+ vulkan-loader-devel xcb-util-wm-devel ncurses-devel libdrm-devel glib-devel"
+depends="qt6-base qt6-position qt6-wayland pulseaudio fontconfig vulkan-loader
+ libglvnd xcb-util-wm"
+short_desc="Truly independent web browser"
+maintainer="Zoa Hickenlooper <zoa@router.sex>"
+license="BSD-2-Clause"
+homepage="https://ladybird.org"
+changelog="https://github.com/LadybirdBrowser/ladybird/releases"
+distfiles="https://download.ladybird.org/linux/${version}/ladybird-${version}-source.tar.xz
+ https://github.com/microsoft/vcpkg/archive/${_vcpkg_commit}.tar.gz>vcpkg-${_vcpkg_commit}.tar.gz"
+checksum="2b33b80cbc94bad55d21f1ecacd3dede9f3aa36a9f935d6007057a188763f02a
+ 058b2acdb61d9d775a6cbbfe493e13fbe1b4aa675de97676f114c631fd4d3d3f"
+patch_args="-Np1 -d ladybird"
+noshlibprovides=yes
+
+post_extract() {
+	mv ladybird-${version} ladybird
+	mv vcpkg-${_vcpkg_commit} vcpkg
+}
+
+do_configure() {
+	export VCPKG_ROOT="${wrksrc}/vcpkg"
+	export VCPKG_DISABLE_METRICS="true"
+	unset CARGO_TARGET_DIR
+
+	if [ ! -d "${VCPKG_ROOT}/.git" ]; then
+		git -C "${VCPKG_ROOT}" init -q
+		git -C "${VCPKG_ROOT}" remote add origin https://github.com/microsoft/vcpkg.git
+		git -C "${VCPKG_ROOT}" fetch -q --filter=tree:0 origin "${_vcpkg_commit}"
+		git -C "${VCPKG_ROOT}" update-ref HEAD "${_vcpkg_commit}"
+	fi
+
+	"${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
+
+	cmake \
+		--preset Release \
+		-B build \
+		-S ladybird \
+		-DBUILD_SHARED_LIBS=OFF \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DLADYBIRD_VERSION="${version}" \
+		-DLADYBIRD_VCPKG_TYPE=distribution \
+		-DCMAKE_INSTALL_PREFIX="/usr" \
+		-DCMAKE_INSTALL_LIBDIR="lib/ladybird" \
+		-DLADYBIRD_PACKAGE_INSTALL_PREFIX="/usr" \
+		-DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" \
+		-DENABLE_INSTALL_HEADERS=OFF \
+		-GNinja \
+		-Wno-dev
+}
+
+do_build() {
+	unset CARGO_TARGET_DIR
+	ninja -C build ${makejobs} ladybird WebDriver js wasm
+}
+
+do_install() {
+	for _comp in ladybird_Runtime ladybird_SystemIntegration js wasm; do
+		DESTDIR="${DESTDIR}" cmake --install build --component "${_comp}"
+	done
+
+	rm -f "${DESTDIR}/usr/COMMIT"
+	ln -sf Ladybird "${DESTDIR}/usr/bin/ladybird"
+
+	vinstall ladybird/UI/Icons/ladybird.png 644 usr/share/pixmaps
+
+	vlicense ladybird/LICENSE
+}
