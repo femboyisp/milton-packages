@@ -1,6 +1,6 @@
 # Template file for 'signal-cli'
 pkgname=signal-cli
-version=0.14.10
+version=0.14.11
 revision=1
 archs="x86_64"
 depends="openjdk25-jre"
@@ -10,7 +10,7 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/AsamK/signal-cli"
 changelog="https://github.com/AsamK/signal-cli/releases"
 distfiles="https://github.com/AsamK/signal-cli/releases/download/v${version}/signal-cli-${version}.tar.gz"
-checksum=706a57d9faae7525cf732936efdabf210146e3c83f9e8ae7e4e62f5946121c33
+checksum=8653c5eb2b6ca7ba7561a198142b5534b7aa082460e4080afa2968948d969c77
 
 do_install() {
 	vmkdir usr/lib/signal-cli
