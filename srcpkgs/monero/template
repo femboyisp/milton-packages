@@ -1,10 +1,10 @@
 # Template file for 'monero'
 pkgname=monero
-version=0.18.5.4
+version=0.18.5.5
 revision=1
 _randomx_commit=12f2c2ffe2108d6cf54c391fee33c8bc3646cdab
 _rapidjson_commit=129d19ba7f496df5e33658527a7158c79b99c21c
-_supercop_commit=633500ad8c8759995049ccd022107d1fa8a1bbc9
+_supercop_commit=7934c2ee48ec167e2bd8b2b049f8e1c99d757b7e
 _trezorcommon_commit=bff7fdfe436c727982cc553bdfb29a9021b423b0
 archs="x86_64"
 build_style=cmake
@@ -23,11 +23,7 @@ distfiles="https://github.com/monero-project/monero/archive/refs/tags/v${version
  https://github.com/Tencent/rapidjson/archive/${_rapidjson_commit}.tar.gz>rapidjson-${_rapidjson_commit}.tar.gz
  https://github.com/monero-project/supercop/archive/${_supercop_commit}.tar.gz>supercop-${_supercop_commit}.tar.gz
  https://github.com/trezor/trezor-common/archive/${_trezorcommon_commit}.tar.gz>trezor-common-${_trezorcommon_commit}.tar.gz"
-checksum="a9514399f085a05101c84bf905bc17eae96db2215922f8023b492795259c215f
- 887513a538044c50ad0fb8a486c584704ddd7d533d9093731dd4dc3109ab16cd
- 44b007d419ac21b6affec58991e865ee572346ead19b73cf1c3e4e11c7a81273
- b973b9d8269ec4d97c3c3443f0dad96d09f72b1b30e616e0947557adbdbb03f7
- 951f4df9dfb2466698e0b0a1b52ec27e4d6f13538ff22f1d6c0ae87f9d07c1b6"
+checksum="fdc80b9a039644cee79b0dba16ac61bef9b349a6d5f57184118896927d67fc44 887513a538044c50ad0fb8a486c584704ddd7d533d9093731dd4dc3109ab16cd 44b007d419ac21b6affec58991e865ee572346ead19b73cf1c3e4e11c7a81273 9d56a9f097ef56e3bc676ed89f50790f4972b9c9663c111481b5c662b6aeb006 951f4df9dfb2466698e0b0a1b52ec27e4d6f13538ff22f1d6c0ae87f9d07c1b6"
 skip_extraction="randomx-${_randomx_commit}.tar.gz
  rapidjson-${_rapidjson_commit}.tar.gz
  supercop-${_supercop_commit}.tar.gz
