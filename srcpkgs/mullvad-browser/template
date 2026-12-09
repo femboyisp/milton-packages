@@ -6,7 +6,7 @@
 # wants to verify further -- not checked automatically here or by the
 # auto-update workflow, which is checksum-pinned only.
 pkgname=mullvad-browser
-version=16.0.3
+version=16.0.4
 revision=1
 archs="x86_64"
 depends="dbus-glib gtk+3 libXt nss"
@@ -16,7 +16,7 @@ license="MPL-2.0"
 homepage="https://mullvad.net/en/browser"
 changelog="https://github.com/mullvad/mullvad-browser/releases"
 distfiles="https://github.com/mullvad/mullvad-browser/releases/download/${version}/mullvad-browser-linux-x86_64-${version}.tar.xz"
-checksum=73deadb98edae3ca88d6607681bd904e9cba61efd429386970e2ee5749f86bed
+checksum=d84c0439872b2e7bc021be9a6e8d5e486337eb84c4adddbc39309393687764ac
 nostrip=yes
 noshlibprovides=yes
 
