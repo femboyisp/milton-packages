@@ -1,6 +1,6 @@
 # Template file for 'bitwarden-cli'
 pkgname=bitwarden-cli
-version=2026.11.1
+version=2026.11.2
 revision=1
 archs="x86_64"
 hostmakedepends="nodejs"
@@ -11,7 +11,7 @@ license="GPL-3.0-only"
 homepage="https://bitwarden.com/help/cli/"
 changelog="https://github.com/bitwarden/clients/releases"
 distfiles="https://github.com/bitwarden/clients/archive/refs/tags/cli-v${version}.tar.gz"
-checksum=97e6481ad1dafdf8e732fabea4c880e02417726a9c60b805aca87bfddbf4a2f1
+checksum=2c45e1a680799c227ee742c833670c3dbaa1dc637cd3d928d56447d67fdcba78
 
 do_build() {
 	npm ci
