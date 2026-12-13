@@ -1,6 +1,6 @@
 # Template file for 'bitwarden'
 pkgname=bitwarden
-version=2026.11.0
+version=2026.11.1
 revision=1
 archs="x86_64"
 hostmakedepends="tar"
@@ -19,12 +19,12 @@ allow_unknown_shlibs=yes
 
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
-		distfiles="https://github.com/bitwarden/clients/releases/download/desktop-v${version}/bit-bitwarden_${version}_x64.tar.gz"
-		checksum=59def17f6ffa472a37e71f17d08d235ca8bea816ec11c3eb776f2b6be6247119
+		distfiles="https://github.com/bitwarden/clients/releases/download/desktop-v${version}/bit-bitwarden_2026.11.1_x64.tar.gz"
+		checksum=3b45233216b7a895f2ef9fc9f87caae68967778a18bdddd3f5af82ad1b2f7ebf
 		;;
 	aarch64)
-		distfiles="https://github.com/bitwarden/clients/releases/download/desktop-v${version}/bit-bitwarden_${version}_arm64.tar.gz"
-		checksum=13b7500c2b300aa64eda238bfac2c20170958eae4b89e3e9b0661ccc87b767ff
+		distfiles="https://github.com/bitwarden/clients/releases/download/desktop-v${version}/bit-bitwarden_2026.11.1_arm64.tar.gz"
+		checksum=9775f8047d44061958d68b5d3a3030322a2f6df5f9c177a54b0840f24792ebf1
 		;;
 	*)
 		broken="bitwarden is only available for x86_64 and aarch64"
